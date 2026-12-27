@@ -1,7 +1,7 @@
 ﻿import { createToolbar } from './toolbar'
 import { createHighlighterCoreSync } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
-import darkPlus from 'shiki/themes/dark-plus.mjs'
+import { themes, themeIds, createPalette, readTheme, attachPicker } from './themes'
 import vue from 'shiki/langs/vue.mjs'
 import js from 'shiki/langs/javascript.mjs'
 import ts from 'shiki/langs/typescript.mjs'
@@ -11,7 +11,7 @@ import json from 'shiki/langs/json.mjs'
 import css from 'shiki/langs/css.mjs'
 import less from 'shiki/langs/less.mjs'
 
-function render() {
+async function render() {
   if (location.protocol !== 'file:') return
   const match = /\.(vue|js|ts|jsx|tsx|json|css|less)$/i.exec(location.pathname)
   if (!match || !/^(text\/(plain|javascript|css|typescript|jsx|tsx|less|x-less)|application\/(javascript|json|typescript|x-javascript))$/.test(document.contentType)) return
@@ -20,15 +20,17 @@ function render() {
   const original = document.querySelector('body > pre:only-of-type')
   if (!original || original.childElementCount) return
   const source = original.textContent ?? ''
+  const preference = readTheme()
   const highlighter = createHighlighterCoreSync({
     engine: createJavaScriptRegexEngine(),
-    themes: [darkPlus],
+    themes: themes.map(t => t.syntax),
     langs: [js, ts, jsx, tsx, json, css, less, vue],
   })
   try {
-    const { tokens } = highlighter.codeToTokens(source, {
+    const palette = createPalette()
+    const tokens = highlighter.codeToTokensWithThemes(source, {
       lang: match[1].toLowerCase(),
-      theme: 'dark-plus',
+      themes: themeIds,
     })
     const reader = document.createElement('pre')
     reader.dataset.sourcelensReader = ''
@@ -43,7 +45,7 @@ function render() {
       for (const token of line) {
         const span = document.createElement('span')
         span.textContent = token.content
-        if (token.color) span.style.color = token.color
+        span.style.color = palette.tokenColor(token.variants)
         code.append(span)
       }
       const indent = code.textContent.match(/^[ \t]+/)?.[0] ?? ''
@@ -60,14 +62,13 @@ function render() {
     const filename = decodeURIComponent(location.pathname.split('/').pop()!)
     const toolbar = createToolbar(filename, match[1].toLowerCase(), tokens.length, source, root)
     root.append(toolbar, reader)
+    attachPicker(toolbar.querySelector<HTMLButtonElement>('.sl-palette')!, root, await preference, palette.apply)
     document.body.replaceChildren(root)
   } finally {
     highlighter.dispose()
   }
 }
 
-try {
-  render()
-} catch {
+render().catch(() => {
   console.warn('SourceLens could not highlight this file.')
-}
+})

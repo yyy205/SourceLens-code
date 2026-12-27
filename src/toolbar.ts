@@ -1,4 +1,5 @@
 ﻿const icons = {
+  palette: 'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3.5S13 14 15 14h3c5 0 4-11-6-11ZM7 12h.6M10 8h.6M15 8h.6',
   wrap: 'M3 5h18M3 11h14a4 4 0 0 1 0 8h-5m3-3-3 3 3 3M3 19h4',
   copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
   done: 'M4 12l5 5L20 6',
@@ -41,6 +42,7 @@ export function createToolbar(filename: string, lang: string, count: number, sou
     return { el, path }
   }
 
+  button('选择主题', 'palette').el.className = 'sl-palette'
   const wrap = button('自动换行', 'wrap').el
   wrap.ariaPressed = 'false'
   wrap.onclick = () => {

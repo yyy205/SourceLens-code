@@ -1,17 +1,10 @@
 #sourcelens {
-  --reader-bg: #1e1e1e;
-  --toolbar-bg: #252526;
-  --border-color: #38383b;
-  --text-primary: #e8e8eb;
-  --text-secondary: #a9abb2;
-  --code-color: #d4d4d4;
-  --line-number-color: #909399;
-  --line-hover-bg: #272729;
-  --indent-guide-color: #3b3b3e;
-  --accent-color: #88caff;
-  --accent-bg: #223c50;
-  --button-hover: #38383c;
-  color-scheme: dark;
+  --text-primary: var(--code-color);
+  --text-secondary: color-mix(in srgb, var(--code-color) 82%, var(--reader-bg));
+  --line-number-color: color-mix(in srgb, var(--code-color) 70%, var(--reader-bg));
+  --border-color: color-mix(in srgb, var(--code-color) 17%, var(--reader-bg));
+  --accent-bg: color-mix(in srgb, var(--accent-color) 13%, var(--toolbar-bg));
+  --button-hover: color-mix(in srgb, var(--code-color) 10%, var(--toolbar-bg));
   position: fixed;
   inset: 0;
   display: grid;
@@ -23,6 +16,7 @@
 }
 
 #sourcelens header {
+  position: relative;
   display: flex;
   align-items: center;
   padding: 0 16px 0 22px;
@@ -64,9 +58,9 @@
   color: var(--text-secondary);
 }
 
-#sourcelens button:first-of-type { margin-left: auto; }
+#sourcelens header > button:first-of-type { margin-left: auto; }
 
-#sourcelens button {
+#sourcelens header > button {
   position: relative;
   display: grid;
   place-items: center;
@@ -80,8 +74,8 @@
   cursor: pointer;
 }
 
-#sourcelens button:hover { background: var(--button-hover); }
-#sourcelens button[aria-pressed="true"] {
+#sourcelens header > button:hover { background: var(--button-hover); }
+#sourcelens header > button[aria-pressed="true"] {
   background: var(--accent-bg);
   color: var(--accent-color);
 }
@@ -95,7 +89,7 @@
   stroke-linejoin: round;
 }
 
-#sourcelens button:is(:hover, :focus-visible, .sl-feedback)::after {
+#sourcelens header > button:not([aria-expanded="true"]):is(:hover, :focus-visible, .sl-feedback)::after {
   content: attr(aria-label);
   position: absolute;
   right: 0;
@@ -161,5 +155,79 @@
 }
 @media (max-width: 400px) {
   #sourcelens .sl-brand { display: none; }
-  #sourcelens header { padding: 0 8px; }
+  #sourcelens header {
+  position: relative; padding: 0 8px; }
 }
+
+#sourcelens pre ::selection {
+  background: var(--selection-bg);
+}
+
+#sourcelens header > button[aria-expanded="true"] {
+  background: var(--accent-bg);
+  color: var(--accent-color);
+}
+
+#sl-themes {
+  position: absolute;
+  top: 44px;
+  right: 12px;
+  width: min(230px, 100vw - 24px);
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--toolbar-bg);
+  font-size: 13px;
+}
+
+#sl-themes > div {
+  padding: 8px 10px 4px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+#sl-themes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#sl-themes button:is(:hover, :focus-visible) {
+  background: var(--button-hover);
+  outline: none;
+}
+
+#sl-themes button[aria-checked="true"]::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin: -3px 4px 0 auto;
+  border: solid var(--accent-color);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#sl-themes span {
+  display: flex;
+  width: 36px;
+  height: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#sl-themes i { flex: 1; }

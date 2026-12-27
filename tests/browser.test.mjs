@@ -48,7 +48,7 @@ test('SourceLens unpacked extension', async t => {
       const lines = await rows.evaluateAll(nodes => nodes.map(row =>
         new Set([...row.querySelectorAll('.sl-code span')]
           .filter(span => span.textContent.trim())
-          .map(span => span.style.color).filter(Boolean)).size))
+          .map(span => getComputedStyle(span).color).filter(Boolean)).size))
       for (const i of ext === 'vue' ? [1, 5, 9, 11] : [0]) {
         assert.ok(lines[i] >= 2, 'line color counts ' + lines)
       }
@@ -108,5 +108,85 @@ test('SourceLens unpacked extension', async t => {
     await page.getByRole('button', { name: '已复制' }).waitFor({ timeout: 2000 })
     const copied = await page.evaluate(() => navigator.clipboard.readText())
     assert.equal(copied.replaceAll('\r\n', '\n'), source)
+  })
+
+  page.setDefaultTimeout(3500)
+  const root = page.locator('#sourcelens')
+  const picker = page.getByRole('button', { name: '选择主题' })
+  const item = id => page.locator('#sl-themes button[value="' + id + '"]')
+  const current = id => page.locator('#sourcelens[data-theme="' + id + '"]').waitFor()
+  const choose = async id => {
+    await picker.click()
+    await item(id).click()
+    await page.mouse.move(1, 1)
+  }
+
+  await t.test('theme preview, cancellation and reading position', async () => {
+    await current('dark-plus')
+    const pre = page.locator('#sourcelens pre')
+    const top = await pre.evaluate(n => n.scrollTop)
+    await picker.click()
+    assert.equal(await item('dark-plus').getAttribute('aria-checked'), 'true')
+    await page.getByText('浅色', { exact: true }).click()
+    await item('github-light').hover()
+    await current('github-light')
+    await page.keyboard.press('Escape')
+    await current('dark-plus')
+    await picker.click()
+    await item('tokyo-night').hover()
+    await current('tokyo-night')
+    await page.mouse.click(12, 180)
+    await current('dark-plus')
+    await choose('catppuccin-mocha')
+    await current('catppuccin-mocha')
+    assert.equal(await pre.evaluate(n => n.scrollTop), top)
+    assert.equal(await page.getByRole('button', { name: '自动换行' }).getAttribute('aria-pressed'), 'true')
+    await page.reload()
+    await current('catppuccin-mocha')
+  })
+
+  await t.test('six palettes on the same Vue document', async () => {
+    await page.setViewportSize({ width: 1080, height: 620 })
+    await page.goto(pathToFileURL(resolve('tests/Example.vue')).href)
+    await current('catppuccin-mocha')
+    const original = await page.locator('.sl-code').first().elementHandle()
+    const backgrounds = new Set()
+    const bars = new Set()
+    const palettes = new Set()
+    for (const id of ['dark-plus', 'github-dark', 'tokyo-night', 'catppuccin-mocha', 'github-light', 'solarized-light']) {
+      await choose(id)
+      await current(id)
+      assert.equal(await root.locator('pre').textContent(), samples.vue)
+      assert.ok(await original.evaluate(node => node.isConnected))
+      backgrounds.add(await root.evaluate(n => getComputedStyle(n).backgroundColor))
+      bars.add(await root.locator('header').evaluate(n => getComputedStyle(n).backgroundColor))
+      const colors = await root.locator('.sl-code span').evaluateAll(nodes =>
+        nodes.map(n => getComputedStyle(n).color))
+      assert.ok(new Set(colors).size >= 4, id)
+      palettes.add(colors.join())
+      if (process.env.SL_THEMES) {
+        await page.screenshot({ path: join(process.env.SL_THEMES, id + '.png'), fullPage: true })
+      }
+    }
+    assert.deepEqual([backgrounds.size, bars.size, palettes.size], [6, 6, 6])
+  })
+
+  await t.test('keyboard navigation and persistent system mode', async () => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await current('solarized-light')
+    await picker.click()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowDown')
+    await current('dark-plus')
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('Enter')
+    await current('github-dark')
+    await page.emulateMedia({ colorScheme: 'light' })
+    await current('github-light')
+    await page.reload()
+    await current('github-light')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await current('github-dark')
+    assert.equal(await root.locator('pre').textContent(), samples.vue)
   })
 })
