@@ -1,0 +1,13 @@
+body:has(> pre[data-sourcelens-reader]) {
+  margin: 0;
+  background: #1e1e1e;
+}
+
+body > pre[data-sourcelens-reader] {
+  margin: 0;
+  padding: 20px 24px;
+  color: #d4d4d4;
+  font: 15px/1.6 Consolas, "SFMono-Regular", monospace;
+  tab-size: 2;
+  white-space: pre;
+}
