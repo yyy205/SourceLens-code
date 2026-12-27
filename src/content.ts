@@ -1,4 +1,6 @@
-﻿import { attachNavigation } from './navigation'
+﻿import { analyze, withinBudget, type Structure } from './structure'
+import { attachReading } from './reading'
+import { attachNavigation } from './navigation'
 import { createToolbar } from './toolbar'
 import { createHighlighterCoreSync } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
@@ -20,6 +22,9 @@ async function render() {
   root.id = 'sourcelens'
   const lines = source.split('\n')
   const toolbar = createToolbar(filename, lines.length, source, root)
+  root.append(toolbar)
+  const reading = attachReading(root, source)
+  const inspect = withinBudget(source, lines.length)
   const palette = createPalette()
   let engine: ReturnType<typeof createHighlighterCoreSync> | undefined
   const loaded = new Set<string>()
@@ -35,7 +40,7 @@ async function render() {
       engine.loadLanguageSync(...missing)
       missing.forEach(grammar => loaded.add(grammar.name))
     }
-    return engine.codeToTokensWithThemes(source, { lang, themes: themeIds })
+    return engine.codeToTokensWithThemes(source, { lang, themes: themeIds, includeExplanation: inspect ? 'scopeName' : false })
   }
 
   function buildReader(tokens: Awaited<ReturnType<typeof highlight>> | { content: string, variants?: never }[][]) {
@@ -58,6 +63,7 @@ async function render() {
       const indent = code.textContent.match(/^[ \t]+/)?.[0] ?? ''
       let columns = 0
       for (const char of indent) columns += char === '\t' ? 2 - columns % 2 : 1
+      row.dataset.indent = String(columns)
       if (columns >= 2) code.style.setProperty('--indent', columns + 'ch')
       row.append(code)
       reader.append(row)
@@ -70,10 +76,13 @@ async function render() {
   let revision = 0
   async function select(lang: string) {
     const version = ++revision
+    let structure: Structure | undefined
     let next: HTMLPreElement | undefined
     if (lang !== 'text') {
       try {
-        next = buildReader(await highlight(lang))
+        const tokens = await highlight(lang)
+        next = buildReader(tokens)
+        if (inspect) structure = analyze(lines, tokens, lang)
       } catch {
         console.warn('SourceLens could not highlight ' + lang)
       }
@@ -88,6 +97,7 @@ async function render() {
     const left = previous?.scrollLeft ?? 0
     if (previous) previous.replaceWith(next)
     else root.append(next)
+    reading.install(next, structure)
     next.scrollTo(left, top)
     // Newly encountered token combinations need their current theme variables.
     const active = root.dataset.theme
@@ -99,11 +109,11 @@ async function render() {
     return lang
   }
 
-  root.append(toolbar)
+
   await attachLanguagePicker(toolbar.querySelector<HTMLButtonElement>('.sl-lang')!, detected, select)
   attachPicker(toolbar.querySelector<HTMLButtonElement>('.sl-palette')!, root, await preference, palette.apply)
   document.body.replaceChildren(root)
-  readerChanged = attachNavigation(root, source, lines.length)
+  readerChanged = attachNavigation(root, source, lines.length, reading.reveal)
 }
 
 render().catch(() => console.warn('SourceLens could not display this file.'))

@@ -375,3 +375,76 @@
   top: auto;
   bottom: 12px;
 }
+
+#sourcelens header > button:not(.sl-lang)[hidden],
+#sourcelens .sl-line[hidden] { display: none; }
+
+#sourcelens .sl-line,
+#sourcelens .sl-code { position: relative; }
+
+#sourcelens .sl-toggle,
+#sourcelens .sl-more {
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  user-select: none;
+  color: var(--line-number-color);
+  background: transparent;
+  border-radius: 3px;
+}
+
+#sourcelens .sl-toggle {
+  position: absolute;
+  left: calc(var(--digits) * 1ch + 39px);
+  width: 18px;
+  height: 24px;
+  font: inherit;
+  display: grid;
+  place-items: center;
+}
+
+#sourcelens .sl-toggle svg { width: 15px; }
+#sourcelens .sl-folded .sl-toggle svg { transform: rotate(-90deg); }
+#sourcelens .sl-toggle:is(:hover, :focus-visible),
+#sourcelens .sl-folded .sl-toggle { color: var(--accent-color); }
+#sourcelens .sl-toggle:hover { background: var(--button-hover); }
+
+#sourcelens .sl-more { display: none; }
+#sourcelens .sl-folded .sl-more {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 5px;
+  padding: 0 6px;
+  line-height: 16px;
+  background: var(--accent-bg);
+  color: var(--accent-color);
+}
+#sourcelens .sl-more::before { content: "\2026"; }
+#sourcelens .sl-code::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--active-guide, -1px);
+  width: 1px;
+  background: color-mix(in srgb, var(--accent-color) 46%, var(--reader-bg));
+  pointer-events: none;
+}
+#sourcelens .sl-line:not([style*="--active-guide"]) .sl-code::before { display: none; }
+
+#sourcelens ::highlight(sl-words) {
+  background-color: color-mix(in srgb, var(--accent-color) 19%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-color);
+}
+#sourcelens ::highlight(sl-word) {
+  background-color: color-mix(in srgb, var(--accent-color) 46%, transparent);
+  text-decoration: underline;
+}
+#sourcelens ::highlight(sl-pair) {
+  background-color: color-mix(in srgb, var(--accent-color) 42%, transparent);
+  text-decoration: underline 2px;
+  text-decoration-color: var(--accent-color);
+}
+
+@media (max-width: 460px) {
+  #sourcelens header > button:not(.sl-lang) { flex-basis: 24px; }
+}

@@ -3,7 +3,7 @@ import SearchWorker from './search.worker?worker&inline'
 import type { Query } from './search.worker'
 
 // Shiki splits the text into many spans. Walk their text nodes once in match order.
-async function mapMatches(pre: HTMLElement, offsets: Uint32Array, cancelled: () => boolean) {
+export async function mapMatches(pre: HTMLElement, offsets: Uint32Array, cancelled: () => boolean) {
   const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT)
   let node = walker.nextNode() as Text
   let base = 0
@@ -30,7 +30,7 @@ async function mapMatches(pre: HTMLElement, offsets: Uint32Array, cancelled: () 
   return { ranges, matches }
 }
 
-export function createSearch(root: HTMLElement, source: string, panel: HTMLElement) {
+export function createSearch(root: HTMLElement, source: string, panel: HTMLElement, revealLines: (a: number, b: number) => void) {
   const input = document.createElement('input')
   input.placeholder = '在源码中查找'
   input.ariaLabel = input.placeholder
@@ -83,6 +83,10 @@ export function createSearch(root: HTMLElement, source: string, panel: HTMLEleme
   function reveal() {
     const range = ranges[index]
     if (!range) return
+    const line = (node: Node) => Number(node.parentElement?.closest<HTMLElement>('.sl-line')?.dataset.number)
+    const first = line(range.startContainer)
+    const last = line(range.endContainer)
+    if (first || last) revealLines(first || last, last || first)
     panel.classList.remove('sl-below')
     const rect = range.getClientRects()[0]
     if (!rect) return

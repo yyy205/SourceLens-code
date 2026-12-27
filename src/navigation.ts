@@ -1,6 +1,6 @@
 ﻿import { createSearch } from './search'
 
-export function attachNavigation(root: HTMLElement, source: string, count: number) {
+export function attachNavigation(root: HTMLElement, source: string, count: number, revealLines: (a: number, b: number) => void) {
   const find = root.querySelector<HTMLButtonElement>('.sl-find')!
   const go = root.querySelector<HTMLButtonElement>('.sl-goto')!
   const link = root.querySelector<HTMLButtonElement>('.sl-link')!
@@ -8,7 +8,7 @@ export function attachNavigation(root: HTMLElement, source: string, count: numbe
   const row = (n: number) => reader().children[n - 1] as HTMLElement
   const searchPanel = document.createElement('div')
   const jumpPanel = document.createElement('div')
-  const search = createSearch(root, source, searchPanel)
+  const search = createSearch(root, source, searchPanel, revealLines)
   const jump = document.createElement('input')
   jump.ariaLabel = '行号'
   jump.placeholder = '跳转到行 (1–' + count + ')'
@@ -60,6 +60,7 @@ export function attachNavigation(root: HTMLElement, source: string, count: numbe
   })
 
   function locate(start: number, end = start) {
+    revealLines(start, end)
     const pre = reader()
     const first = row(start).getBoundingClientRect()
     const height = row(end).getBoundingClientRect().bottom - first.top
@@ -136,7 +137,7 @@ export function attachNavigation(root: HTMLElement, source: string, count: numbe
   function gutter(event: MouseEvent) {
     const line = event.target as HTMLElement
     if (!line.classList.contains('sl-line')) return
-    if (event.clientX < line.firstElementChild!.getBoundingClientRect().left - 18) return Number(line.dataset.number)
+    if (event.clientX < line.querySelector('.sl-code')!.getBoundingClientRect().left - 18) return Number(line.dataset.number)
   }
   root.addEventListener('mousedown', event => {
     if (gutter(event)) event.preventDefault()

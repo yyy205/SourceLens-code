@@ -1,4 +1,6 @@
 ﻿const icons = {
+  collapse: 'M6 4l6 6 6-6M6 20l6-6 6 6',
+  expandAll: 'M6 9l6-6 6 6M6 15l6 6 6-6',
   find: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   goto: 'M4 5h16M4 19h16M3 12h10m-4-4 4 4-4 4m8-4h4',
   link: 'M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l2-2m2-4 2-2a4 4 0 0 0-6-6l-2 2',
@@ -48,6 +50,8 @@ export function createToolbar(filename: string, count: number, source: string, r
   const link = button('复制行链接', 'link').el
   link.className = 'sl-link'
   link.hidden = true
+  button('全部折叠', 'collapse').el.className = 'sl-collapse'
+  button('全部展开', 'expandAll').el.className = 'sl-expand'
   button('选择主题', 'palette').el.className = 'sl-palette'
   const wrap = button('自动换行', 'wrap').el
   wrap.ariaPressed = 'false'
