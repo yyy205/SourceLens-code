@@ -1,4 +1,7 @@
 ﻿const icons = {
+  find: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  goto: 'M4 5h16M4 19h16M3 12h10m-4-4 4 4-4 4m8-4h4',
+  link: 'M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l2-2m2-4 2-2a4 4 0 0 0-6-6l-2 2',
   palette: 'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3.5S13 14 15 14h3c5 0 4-11-6-11ZM7 12h.6M10 8h.6M15 8h.6',
   wrap: 'M3 5h18M3 11h14a4 4 0 0 1 0 8h-5m3-3-3 3 3 3M3 19h4',
   copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
@@ -40,6 +43,11 @@ export function createToolbar(filename: string, count: number, source: string, r
     return { el, path }
   }
 
+  button('搜索源码', 'find').el.className = 'sl-find'
+  button('跳转到行', 'goto').el.className = 'sl-goto'
+  const link = button('复制行链接', 'link').el
+  link.className = 'sl-link'
+  link.hidden = true
   button('选择主题', 'palette').el.className = 'sl-palette'
   const wrap = button('自动换行', 'wrap').el
   wrap.ariaPressed = 'false'

@@ -64,7 +64,7 @@
   color: var(--text-secondary);
 }
 
-#sourcelens header > .sl-palette { margin-left: auto; }
+#sourcelens header > .sl-find { margin-left: auto; }
 
 #sourcelens header > button:not(.sl-lang) {
   position: relative;
@@ -131,6 +131,7 @@
 #sourcelens .sl-line:hover { background: var(--line-hover-bg); }
 #sourcelens .sl-line::before {
   content: attr(data-number);
+  cursor: pointer;
   flex: none;
   width: calc(var(--digits) * 1ch);
   padding: 0 16px 0 22px;
@@ -286,4 +287,91 @@
   content: "\2713";
   float: right;
   color: var(--accent-color);
+}
+
+#sourcelens header > button.sl-link[hidden] { display: none; }
+
+#sourcelens .sl-navigation:not([hidden]) {
+  position: absolute;
+  top: 54px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: calc(100% - 42px);
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--toolbar-bg);
+  font-size: 13px;
+}
+
+#sourcelens .sl-navigation input {
+  width: 188px;
+  min-width: 90px;
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background: var(--reader-bg);
+  font: inherit;
+  color: inherit;
+}
+#sourcelens .sl-navigation input:focus {
+  outline: 1px solid var(--accent-color);
+  outline-offset: -1px;
+}
+#sourcelens .sl-navigation button {
+  border: 0;
+  border-radius: 3px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+#sourcelens .sl-navigation button:hover { background: var(--button-hover); }
+#sourcelens .sl-navigation button[aria-pressed="true"] {
+  color: var(--accent-color);
+  background: var(--accent-bg);
+  outline: 1px solid var(--accent-color);
+}
+#sourcelens .sl-navigation output {
+  color: var(--text-secondary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  margin: 0 5px;
+}
+#sourcelens .sl-navigation output:empty { margin: 0; }
+#sourcelens .sl-line.sl-selected {
+  background: color-mix(in srgb, var(--accent-color) 16%, var(--reader-bg));
+  box-shadow: inset 3px 0 var(--accent-color);
+}
+#sourcelens .sl-line.sl-jump {
+  background: color-mix(in srgb, var(--accent-color) 28%, var(--reader-bg));
+  outline: 1px solid var(--accent-color);
+  outline-offset: -1px;
+}
+#sourcelens :is(.sl-selected, .sl-jump)::before { color: var(--accent-color); }
+#sourcelens ::highlight(sl-matches) {
+  background-color: color-mix(in srgb, var(--accent-color) 27%, transparent);
+}
+#sourcelens ::highlight(sl-current) {
+  background-color: var(--accent-color);
+  color: var(--reader-bg);
+}
+
+@media (max-width: 650px) {
+  #sourcelens .sl-brand { display: none; }
+  #sourcelens header { padding: 0 8px; gap: 2px; }
+}
+@media (max-width: 400px) {
+  #sourcelens header > button:not(.sl-lang) { flex-basis: 27px; }
+}
+#sourcelens .sl-navigation.sl-below:not([hidden]) {
+  top: auto;
+  bottom: 12px;
 }

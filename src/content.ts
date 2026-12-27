@@ -1,4 +1,5 @@
-﻿import { createToolbar } from './toolbar'
+﻿import { attachNavigation } from './navigation'
+import { createToolbar } from './toolbar'
 import { createHighlighterCoreSync } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { themes, themeIds, createPalette, readTheme, attachPicker } from './themes'
@@ -65,6 +66,7 @@ async function render() {
     return reader
   }
 
+  let readerChanged: (() => void) | undefined
   let revision = 0
   async function select(lang: string) {
     const version = ++revision
@@ -93,6 +95,7 @@ async function render() {
       delete root.dataset.theme
       palette.apply(root, active)
     }
+    readerChanged?.()
     return lang
   }
 
@@ -100,6 +103,7 @@ async function render() {
   await attachLanguagePicker(toolbar.querySelector<HTMLButtonElement>('.sl-lang')!, detected, select)
   attachPicker(toolbar.querySelector<HTMLButtonElement>('.sl-palette')!, root, await preference, palette.apply)
   document.body.replaceChildren(root)
+  readerChanged = attachNavigation(root, source, lines.length)
 }
 
 render().catch(() => console.warn('SourceLens could not display this file.'))
