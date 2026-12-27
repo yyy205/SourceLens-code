@@ -4,6 +4,10 @@
   "version": "0.3.0",
   "minimum_chrome_version": "116",
   "permissions": ["storage"],
+  "web_accessible_resources": [{
+    "resources": ["languages/*.json"],
+    "matches": ["file:///*"]
+  }],
   "content_scripts": [{
     "matches": ["file:///*"],
     "js": ["content.js"],

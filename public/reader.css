@@ -44,6 +44,12 @@
 }
 
 #sourcelens .sl-lang {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  max-width: 24vw;
+  text-overflow: ellipsis;
+  overflow: hidden;
   margin-left: 8px;
   padding: 2px 7px;
   border-radius: 4px;
@@ -58,9 +64,9 @@
   color: var(--text-secondary);
 }
 
-#sourcelens header > button:first-of-type { margin-left: auto; }
+#sourcelens header > .sl-palette { margin-left: auto; }
 
-#sourcelens header > button {
+#sourcelens header > button:not(.sl-lang) {
   position: relative;
   display: grid;
   place-items: center;
@@ -74,8 +80,8 @@
   cursor: pointer;
 }
 
-#sourcelens header > button:hover { background: var(--button-hover); }
-#sourcelens header > button[aria-pressed="true"] {
+#sourcelens header > button:not(.sl-lang):hover { background: var(--button-hover); }
+#sourcelens header > button:not(.sl-lang)[aria-pressed="true"] {
   background: var(--accent-bg);
   color: var(--accent-color);
 }
@@ -89,7 +95,7 @@
   stroke-linejoin: round;
 }
 
-#sourcelens header > button:not([aria-expanded="true"]):is(:hover, :focus-visible, .sl-feedback)::after {
+#sourcelens header > button:not(.sl-lang):not([aria-expanded="true"]):is(:hover, :focus-visible, .sl-feedback)::after {
   content: attr(aria-label);
   position: absolute;
   right: 0;
@@ -151,7 +157,7 @@
 }
 
 @media (max-width: 560px) {
-  #sourcelens .sl-count, #sourcelens .sl-lang { display: none; }
+  #sourcelens .sl-count { display: none; }
 }
 @media (max-width: 400px) {
   #sourcelens .sl-brand { display: none; }
@@ -163,7 +169,7 @@
   background: var(--selection-bg);
 }
 
-#sourcelens header > button[aria-expanded="true"] {
+#sourcelens header > button:not(.sl-lang)[aria-expanded="true"] {
   background: var(--accent-bg);
   color: var(--accent-color);
 }
@@ -231,3 +237,53 @@
 }
 
 #sl-themes i { flex: 1; }
+
+#sourcelens .sl-lang:is(:hover, [aria-expanded="true"]) {
+  outline: 1px solid var(--accent-color);
+}
+
+#sl-languages {
+  position: absolute;
+  top: 44px;
+  left: clamp(0px, 100vw - 284px, 140px);
+  margin-left: 8px;
+  width: min(260px, 100vw - 32px);
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px;
+  font-size: 13px;
+}
+
+#sl-languages input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--accent-color);
+  border-radius: 3px;
+  outline: none;
+  color: inherit;
+  background: var(--reader-bg);
+  font: inherit;
+}
+
+#sl-options {
+  margin-top: 4px;
+  overflow: auto;
+  max-height: min(300px, 100vh - 108px);
+  overscroll-behavior: contain;
+}
+
+#sl-options > div {
+  padding: 6px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#sl-options > div:hover { background: var(--button-hover); }
+#sl-options > .sl-active { background: var(--accent-bg); }
+#sl-options > [aria-selected="true"]::after {
+  content: "\2713";
+  float: right;
+  color: var(--accent-color);
+}

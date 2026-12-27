@@ -7,12 +7,7 @@
   shrink: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
 }
 
-const languages: Record<string, string> = {
-  vue: 'Vue', js: 'JavaScript', ts: 'TypeScript', jsx: 'JSX',
-  tsx: 'TSX', json: 'JSON', css: 'CSS', less: 'Less',
-}
-
-export function createToolbar(filename: string, lang: string, count: number, source: string, root: HTMLElement) {
+export function createToolbar(filename: string, count: number, source: string, root: HTMLElement) {
   const bar = document.createElement('header')
   function label(name: string, text: string) {
     const node = document.createElement('span')
@@ -23,7 +18,10 @@ export function createToolbar(filename: string, lang: string, count: number, sou
   }
   label('sl-brand', 'SourceLens')
   label('sl-file', filename).title = filename
-  label('sl-lang', languages[lang])
+  const language = document.createElement('button')
+  language.type = 'button'
+  language.className = 'sl-lang'
+  bar.append(language)
   label('sl-count', count + ' 行')
 
   function button(name: string, icon: keyof typeof icons) {
