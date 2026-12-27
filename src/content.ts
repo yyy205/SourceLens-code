@@ -1,3 +1,4 @@
+﻿import { createToolbar } from './toolbar'
 import { createHighlighterCoreSync } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import darkPlus from 'shiki/themes/dark-plus.mjs'
@@ -25,25 +26,41 @@ function render() {
     langs: [js, ts, jsx, tsx, json, css, less, vue],
   })
   try {
-    const { tokens, bg, fg } = highlighter.codeToTokens(source, {
+    const { tokens } = highlighter.codeToTokens(source, {
       lang: match[1].toLowerCase(),
       theme: 'dark-plus',
     })
     const reader = document.createElement('pre')
     reader.dataset.sourcelensReader = ''
-    if (fg) reader.style.color = fg
+    reader.style.setProperty('--digits', String(tokens.length).length.toString())
     tokens.forEach((line, index) => {
       if (index) reader.append('\n')
+      const row = document.createElement('span')
+      row.className = 'sl-line'
+      row.dataset.number = String(index + 1)
+      const code = document.createElement('span')
+      code.className = 'sl-code'
       for (const token of line) {
         const span = document.createElement('span')
         span.textContent = token.content
         if (token.color) span.style.color = token.color
-        reader.append(span)
+        code.append(span)
       }
+      const indent = code.textContent.match(/^[ \t]+/)?.[0] ?? ''
+      let columns = 0
+      for (const char of indent) columns += char === '\t' ? 2 - columns % 2 : 1
+      if (columns >= 2) code.style.setProperty('--indent', columns + 'ch')
+      row.append(code)
+      reader.append(row)
     })
     if (reader.textContent !== source) return
-    original.replaceWith(reader)
-    if (bg) document.body.style.backgroundColor = bg
+
+    const root = document.createElement('main')
+    root.id = 'sourcelens'
+    const filename = decodeURIComponent(location.pathname.split('/').pop()!)
+    const toolbar = createToolbar(filename, match[1].toLowerCase(), tokens.length, source, root)
+    root.append(toolbar, reader)
+    document.body.replaceChildren(root)
   } finally {
     highlighter.dispose()
   }

@@ -1,0 +1,84 @@
+﻿const icons = {
+  wrap: 'M3 5h18M3 11h14a4 4 0 0 1 0 8h-5m3-3-3 3 3 3M3 19h4',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  done: 'M4 12l5 5L20 6',
+  expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
+  shrink: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
+}
+
+const languages: Record<string, string> = {
+  vue: 'Vue', js: 'JavaScript', ts: 'TypeScript', jsx: 'JSX',
+  tsx: 'TSX', json: 'JSON', css: 'CSS', less: 'Less',
+}
+
+export function createToolbar(filename: string, lang: string, count: number, source: string, root: HTMLElement) {
+  const bar = document.createElement('header')
+  function label(name: string, text: string) {
+    const node = document.createElement('span')
+    node.className = name
+    node.textContent = text
+    bar.append(node)
+    return node
+  }
+  label('sl-brand', 'SourceLens')
+  label('sl-file', filename).title = filename
+  label('sl-lang', languages[lang])
+  label('sl-count', count + ' 行')
+
+  function button(name: string, icon: keyof typeof icons) {
+    const el = document.createElement('button')
+    el.type = 'button'
+    el.ariaLabel = name
+    const ns = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(ns, 'svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('aria-hidden', 'true')
+    const path = document.createElementNS(ns, 'path')
+    path.setAttribute('d', icons[icon])
+    svg.append(path)
+    el.append(svg)
+    bar.append(el)
+    return { el, path }
+  }
+
+  const wrap = button('自动换行', 'wrap').el
+  wrap.ariaPressed = 'false'
+  wrap.onclick = () => {
+    wrap.ariaPressed = String(root.classList.toggle('sl-wrap'))
+  }
+
+  const copy = button('复制全部源码', 'copy')
+  let timer: number
+  copy.el.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(source)
+      copy.el.ariaLabel = '已复制'
+      copy.path.setAttribute('d', icons.done)
+    } catch {
+      copy.el.ariaLabel = '复制失败'
+    }
+    copy.el.classList.add('sl-feedback')
+    clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      copy.el.classList.remove('sl-feedback')
+      copy.el.ariaLabel = '复制全部源码'
+      copy.path.setAttribute('d', icons.copy)
+    }, 1500)
+  }
+
+  const full = button('全屏阅读', 'expand')
+  full.el.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await root.requestFullscreen()
+    } catch {
+      console.warn('SourceLens could not change fullscreen mode.')
+    }
+  }
+  root.onfullscreenchange = () => {
+    const active = document.fullscreenElement === root
+    full.el.ariaLabel = active ? '退出全屏' : '全屏阅读'
+    full.path.setAttribute('d', active ? icons.shrink : icons.expand)
+  }
+  return bar
+}

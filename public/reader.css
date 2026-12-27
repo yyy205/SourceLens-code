@@ -1,13 +1,165 @@
-body:has(> pre[data-sourcelens-reader]) {
-  margin: 0;
-  background: #1e1e1e;
+#sourcelens {
+  --reader-bg: #1e1e1e;
+  --toolbar-bg: #252526;
+  --border-color: #38383b;
+  --text-primary: #e8e8eb;
+  --text-secondary: #a9abb2;
+  --code-color: #d4d4d4;
+  --line-number-color: #909399;
+  --line-hover-bg: #272729;
+  --indent-guide-color: #3b3b3e;
+  --accent-color: #88caff;
+  --accent-bg: #223c50;
+  --button-hover: #38383c;
+  color-scheme: dark;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--reader-bg);
+  color: var(--text-primary);
+  font: 14px "Segoe UI", system-ui, sans-serif;
 }
 
-body > pre[data-sourcelens-reader] {
+#sourcelens header {
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 22px;
+  gap: 4px;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border-color);
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+#sourcelens .sl-brand {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -.4px;
+  padding-right: 18px;
+  margin-right: 14px;
+  border-right: 1px solid var(--border-color);
+}
+
+#sourcelens .sl-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+#sourcelens .sl-lang {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--accent-bg);
+  color: var(--accent-color);
+  font-size: 12px;
+}
+
+#sourcelens .sl-count {
+  margin-left: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+#sourcelens button:first-of-type { margin-left: auto; }
+
+#sourcelens button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  color: var(--code-color);
+  background: transparent;
+  cursor: pointer;
+}
+
+#sourcelens button:hover { background: var(--button-hover); }
+#sourcelens button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  color: var(--accent-color);
+}
+
+#sourcelens svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#sourcelens button:is(:hover, :focus-visible, .sl-feedback)::after {
+  content: attr(aria-label);
+  position: absolute;
+  right: 0;
+  top: 39px;
+  padding: 5px 9px;
+  font: 12px system-ui;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+#sourcelens pre {
   margin: 0;
-  padding: 20px 24px;
-  color: #d4d4d4;
-  font: 15px/1.6 Consolas, "SFMono-Regular", monospace;
+  padding: 16px 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+  align-content: start;
+  white-space: normal;
+  color: var(--code-color);
+  font: 400 15px/24px "JetBrains Mono", "Cascadia Code", Consolas, monospace;
   tab-size: 2;
+}
+
+#sourcelens .sl-line {
+  display: flex;
+  min-width: 0;
+}
+
+#sourcelens .sl-line:hover { background: var(--line-hover-bg); }
+#sourcelens .sl-line::before {
+  content: attr(data-number);
+  flex: none;
+  width: calc(var(--digits) * 1ch);
+  padding: 0 16px 0 22px;
+  margin-right: 18px;
+  border-right: 1px solid var(--border-color);
+  color: var(--line-number-color);
+  text-align: right;
+  user-select: none;
+}
+
+#sourcelens .sl-code {
   white-space: pre;
+  padding-right: 24px;
+  background: repeating-linear-gradient(to right,
+    var(--indent-guide-color) 0 1px, transparent 1px 2ch)
+    left top / var(--indent, 0) 24px no-repeat;
+}
+
+#sourcelens.sl-wrap pre { grid-template-columns: 100%; }
+#sourcelens.sl-wrap .sl-code {
+  min-width: 0;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  #sourcelens .sl-count, #sourcelens .sl-lang { display: none; }
+}
+@media (max-width: 400px) {
+  #sourcelens .sl-brand { display: none; }
+  #sourcelens header { padding: 0 8px; }
 }
