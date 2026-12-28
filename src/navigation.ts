@@ -54,8 +54,15 @@ export function attachNavigation(root: HTMLElement, source: string, count: numbe
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && (key === 'f' || key === 'g')) {
       event.preventDefault()
       open(key === 'f' ? find : go)
-    } else if (key === 'escape' && !root.querySelector('header > button[aria-expanded=true]:not(.sl-find,.sl-goto)')) {
-      close()
+    } else if (key === 'escape') {
+      if (!searchPanel.hidden || !jumpPanel.hidden) {
+        event.preventDefault()
+        const trigger = searchPanel.hidden ? go : find
+        close()
+        trigger.focus()
+      } else if (temporary) {
+        resetJump()
+      }
     }
   })
 
@@ -172,7 +179,7 @@ export function attachNavigation(root: HTMLElement, source: string, count: numbe
     }, 1400)
   }
 
-  root.querySelector('button[aria-label="自动换行"]')!.addEventListener('click', () => {
+  root.querySelector('button[data-action="wrap"]')!.addEventListener('click', () => {
     if (!searchPanel.hidden) search.reveal()
     else if (temporary) locate(temporary)
     else if (start) locate(start, end)

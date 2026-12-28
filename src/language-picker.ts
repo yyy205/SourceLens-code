@@ -84,8 +84,15 @@ export async function attachLanguagePicker(trigger: HTMLButtonElement, detected:
     populate()
   }
   input.oninput = populate
-  input.onkeydown = event => {
-    if (event.isComposing) return
+  trigger.onkeydown = input.onkeydown = event => {
+    if (panel.hidden || event.isComposing) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      close()
+      trigger.focus()
+      return
+    }
+    if (event.target !== input) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       activate(active + (event.key === 'ArrowDown' ? 1 : -1))
@@ -93,10 +100,6 @@ export async function attachLanguagePicker(trigger: HTMLButtonElement, detected:
       event.preventDefault()
       const option = list.children[active] as HTMLElement | undefined
       option?.click()
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
-      close()
-      trigger.focus()
     }
   }
   list.onmousedown = event => event.preventDefault()

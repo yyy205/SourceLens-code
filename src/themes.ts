@@ -75,8 +75,10 @@ export function attachPicker(trigger: HTMLButtonElement, root: HTMLElement, save
   apply: (root: HTMLElement, id: string) => void) {
   const system = matchMedia('(prefers-color-scheme: dark)')
   let preview = ''
+  let pending: string | undefined
+  let writes = Promise.resolve()
   function refresh() {
-    const choice = preview || saved
+    const choice = preview || pending || saved
     const github = system.matches ? 'github-dark' : 'github-light'
     apply(root, choice === 'system' ? github : choice)
   }
@@ -123,15 +125,25 @@ export function attachPicker(trigger: HTMLButtonElement, root: HTMLElement, save
       preview = ''
       refresh()
     }
-    item.onclick = async () => {
-      saved = id
+    item.onclick = () => {
+      pending = id
       close()
       trigger.focus()
-      try {
-        await chrome.storage.local.set({ theme: id })
-      } catch {
-        console.warn('SourceLens could not save the theme.')
-      }
+      // Serialize writes so a failed save rolls back to the last confirmed choice.
+      const write = writes.then(async () => {
+        try {
+          await chrome.storage.local.set({ theme: id })
+          saved = id
+        } catch {
+          console.warn('SourceLens could not save the theme.')
+        }
+        if (write === writes) {
+          pending = undefined
+          refresh()
+          if (!panel.hidden) markChoice()
+        }
+      })
+      writes = write
     }
     panel.append(item)
     items.push(item)
@@ -147,12 +159,17 @@ export function attachPicker(trigger: HTMLButtonElement, root: HTMLElement, save
     }
   }
 
+  function markChoice() {
+    const selected = pending ?? saved
+    for (const item of items) item.ariaChecked = String(item.value === selected)
+    return items.find(item => item.value === selected)!
+  }
+
   trigger.onclick = () => {
     if (!panel.hidden) return close()
     panel.hidden = false
     trigger.ariaExpanded = 'true'
-    for (const item of items) item.ariaChecked = String(item.value === saved)
-    items.find(item => item.value === saved)!.focus()
+    markChoice().focus()
   }
   document.addEventListener('pointerdown', event => {
     const target = event.target as Node
@@ -162,8 +179,9 @@ export function attachPicker(trigger: HTMLButtonElement, root: HTMLElement, save
     if (!panel.hidden && !panel.contains(event.target as Node) && event.target !== trigger) close()
   })
   document.addEventListener('keydown', event => {
-    if (panel.hidden) return
+    if (panel.hidden || event.isComposing || event.defaultPrevented) return
     if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') event.preventDefault()
       close()
       trigger.focus()
       return

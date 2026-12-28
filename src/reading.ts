@@ -23,8 +23,9 @@ export function attachReading(root: HTMLElement, source: string) {
     CSS.highlights.delete('sl-word')
   }
   document.addEventListener('pointerdown', clearWords)
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
+  // Let the picker and navigation panels consume Escape before reading highlights.
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented) {
       clearWords()
       CSS.highlights.delete('sl-pair')
     }

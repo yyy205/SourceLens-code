@@ -54,6 +54,7 @@ export function createToolbar(filename: string, count: number, source: string, r
   button('全部展开', 'expandAll').el.className = 'sl-expand'
   button('选择主题', 'palette').el.className = 'sl-palette'
   const wrap = button('自动换行', 'wrap').el
+  wrap.dataset.action = 'wrap'
   wrap.ariaPressed = 'false'
   wrap.onclick = () => {
     wrap.ariaPressed = String(root.classList.toggle('sl-wrap'))

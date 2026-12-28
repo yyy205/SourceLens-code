@@ -1,4 +1,5 @@
-﻿import { analyze, withinBudget, type Structure } from './structure'
+﻿import readerCss from '../public/reader.css?inline'
+import { analyze, withinBudget, type Structure } from './structure'
 import { attachReading } from './reading'
 import { attachNavigation } from './navigation'
 import { createToolbar } from './toolbar'
@@ -73,9 +74,12 @@ async function render() {
   }
 
   let readerChanged: (() => void) | undefined
+  let renderedLanguage: string | undefined
   let revision = 0
   async function select(lang: string) {
+    // Even a no-op selection supersedes any earlier language request.
     const version = ++revision
+    if (lang === renderedLanguage) return lang
     let structure: Structure | undefined
     let next: HTMLPreElement | undefined
     if (lang !== 'text') {
@@ -105,6 +109,7 @@ async function render() {
       delete root.dataset.theme
       palette.apply(root, active)
     }
+    renderedLanguage = lang
     readerChanged?.()
     return lang
   }
@@ -112,6 +117,9 @@ async function render() {
 
   await attachLanguagePicker(toolbar.querySelector<HTMLButtonElement>('.sl-lang')!, detected, select)
   attachPicker(toolbar.querySelector<HTMLButtonElement>('.sl-palette')!, root, await preference, palette.apply)
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(readerCss)
+  document.adoptedStyleSheets.push(sheet)
   document.body.replaceChildren(root)
   readerChanged = attachNavigation(root, source, lines.length, reading.reveal)
 }
