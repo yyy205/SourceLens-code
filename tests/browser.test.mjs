@@ -19,6 +19,27 @@ test('SourceLens unpacked extension', async t => {
   })
   const page = await browser.newPage()
   page.on('console', msg => console.log(msg.text()))
+  await t.test('packaged extension and toolbar icons', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'manifest.json'), 'utf8'))
+    for (const size of [16, 32, 48, 128]) {
+      const icon = 'icons/icon' + size + '.png'
+      assert.equal(manifest.icons[size], icon)
+      if (size <= 48) assert.equal(manifest.action.default_icon[size], icon)
+      const png = await readFile(join(dist, icon))
+      assert.deepEqual(png, await readFile(join('public', icon)))
+      const image = await page.evaluate(async base64 => {
+        const img = new Image()
+        img.src = 'data:image/png;base64,' + base64
+        await img.decode()
+        const ctx = document.createElement('canvas').getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        const alpha = point => ctx.getImageData(point, point, 1, 1).data[3]
+        return [img.naturalWidth, img.naturalHeight, alpha(0), alpha(img.width / 2)]
+      }, png.toString('base64'))
+      assert.deepEqual(image, [size, size, 0, 255])
+    }
+  })
+
   const samples = {
     js: 'const text = "<img src=x>"',
     ts: 'const count: number = 42',
@@ -150,6 +171,11 @@ test('SourceLens unpacked extension', async t => {
     await page.goto(pathToFileURL(resolve('tests/Example.vue')).href)
     await current('catppuccin-mocha')
     const original = await page.locator('.sl-code').first().elementHandle()
+    const brand = root.locator('.sl-brand')
+    const logo = brand.locator('svg')
+    assert.equal(await brand.innerText(), 'SourceLens')
+    assert.equal(await logo.getAttribute('aria-hidden'), 'true')
+    assert.equal(await brand.evaluate(n => getComputedStyle(n).gap), '8px')
     const backgrounds = new Set()
     const bars = new Set()
     const palettes = new Set()
@@ -158,6 +184,12 @@ test('SourceLens unpacked extension', async t => {
       await current(id)
       assert.equal(await root.locator('pre').textContent(), samples.vue)
       assert.ok(await original.evaluate(node => node.isConnected))
+      const { width, height } = await logo.boundingBox()
+      assert.deepEqual([width, height], [24, 24])
+      const fills = await logo.locator('path').evaluateAll(paths => paths.map(p => getComputedStyle(p).fill))
+      assert.deepEqual(fills, id.endsWith('-light')
+        ? ['rgb(11, 21, 67)', 'rgb(64, 45, 221)']
+        : ['rgb(224, 230, 255)', 'rgb(136, 120, 255)'], id)
       backgrounds.add(await root.evaluate(n => getComputedStyle(n).backgroundColor))
       bars.add(await root.locator('header').evaluate(n => getComputedStyle(n).backgroundColor))
       const colors = await root.locator('.sl-code span').evaluateAll(nodes =>
@@ -169,6 +201,19 @@ test('SourceLens unpacked extension', async t => {
       }
     }
     assert.deepEqual([backgrounds.size, bars.size, palettes.size], [6, 6, 6])
+  })
+
+  await t.test('branding leaves room for the toolbar with all controls visible', async () => {
+    await page.goto(pathToFileURL(resolve('tests/Example.vue')).href + '#L5')
+    await root.locator('.sl-link').waitFor()
+    const bar = root.locator('header')
+    for (const width of [320, 360, 480, 650, 651, 720, 1080]) {
+      await page.setViewportSize({ width, height: 620 })
+      assert.equal((await bar.boundingBox()).height, 48)
+      assert.equal(await bar.evaluate(n => n.scrollWidth), width)
+      assert.equal(await bar.locator('.sl-brand').isVisible(), width > 650)
+      if (width > 650) assert.ok(await bar.locator('.sl-lang').evaluate(n => n.scrollWidth <= n.clientWidth))
+    }
   })
 
   await t.test('keyboard navigation and persistent system mode', async () => {

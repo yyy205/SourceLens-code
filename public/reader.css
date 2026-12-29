@@ -29,6 +29,9 @@
 }
 
 #sourcelens .sl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -.4px;
@@ -36,6 +39,15 @@
   margin-right: 14px;
   border-right: 1px solid var(--border-color);
 }
+
+#sourcelens .sl-brand svg {
+  width: 24px;
+  height: 24px;
+  stroke: none;
+}
+
+#sourcelens .sl-brand path:first-child { fill: var(--brand-page); }
+#sourcelens .sl-brand path:last-child { fill: var(--brand-bookmark); }
 
 #sourcelens .sl-file {
   overflow: hidden;
@@ -362,6 +374,11 @@
 #sourcelens ::highlight(sl-current) {
   background-color: var(--accent-color);
   color: var(--reader-bg);
+}
+
+@media (min-width: 651px) and (max-width: 720px) {
+  #sourcelens header { padding-left: 8px; }
+  #sourcelens .sl-brand { padding-right: 8px; margin-right: 6px; }
 }
 
 @media (max-width: 650px) {

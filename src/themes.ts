@@ -61,6 +61,8 @@ export function createPalette() {
       'line-hover-bg': colors['editor.lineHighlightBackground'] ?? '#272729',
       'indent-guide-color': colors['editorIndentGuide.background1'] ?? 'var(--border-color)',
       'accent-color': accent,
+      'brand-page': syntax.type === 'dark' ? '#E0E6FF' : '#0B1543',
+      'brand-bookmark': syntax.type === 'dark' ? '#8878FF' : '#402DDD',
       'selection-bg': colors['editor.selectionBackground'] ?? '#264f78',
     }
     root.dataset.theme = id

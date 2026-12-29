@@ -1,4 +1,6 @@
-﻿const icons = {
+﻿import brandSvg from '../assets/brand/logo.svg?raw'
+
+const icons = {
   collapse: 'M6 4l6 6 6-6M6 20l6-6 6 6',
   expandAll: 'M6 9l6-6 6 6M6 15l6 6 6-6',
   find: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
@@ -21,7 +23,10 @@ export function createToolbar(filename: string, count: number, source: string, r
     bar.append(node)
     return node
   }
-  label('sl-brand', 'SourceLens')
+  const brand = label('sl-brand', 'SourceLens')
+  const logo = new DOMParser().parseFromString(brandSvg, 'image/svg+xml').documentElement
+  logo.setAttribute('aria-hidden', 'true')
+  brand.prepend(logo)
   label('sl-file', filename).title = filename
   const language = document.createElement('button')
   language.type = 'button'
