@@ -28,15 +28,14 @@ const extra: Record<string, string> = {
   tex: 'latex', sty: 'latex', ex: 'elixir', exs: 'elixir', ml: 'ocaml', mli: 'ocaml',
   pl: 'perl', pm: 'perl', pas: 'pascal', pp: 'puppet',
   sol: 'solidity', vhd: 'vhdl', hx: 'haxe',
-  tfstate: 'json', gradle: 'groovy', vsh: 'glsl', frag: 'glsl', vert: 'glsl',
-  'nginx.conf': 'nginx',
+  tfstate: 'json', gradle: 'groovy',
 }
 for (const [ext, id] of Object.entries(extra)) extensions.set(ext, id)
 
 const special = new Map(Object.entries({
   dockerfile: 'docker', containerfile: 'docker', makefile: 'make', gnumakefile: 'make',
   gemfile: 'ruby', rakefile: 'ruby', vagrantfile: 'ruby', justfile: 'just',
-  'nginx.conf': 'nginx', 'cmakelists.txt': 'cmake', 'tsconfig.json': 'jsonc',
+  'cmakelists.txt': 'cmake', 'tsconfig.json': 'jsonc',
   'jsconfig.json': 'jsonc', '.npmrc': 'ini', '.gitconfig': 'ini', '.editorconfig': 'ini',
   '.bash_profile': 'shellscript', '.profile': 'shellscript', codeowners: 'codeowners',
 }))

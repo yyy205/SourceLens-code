@@ -101,16 +101,16 @@ SourceLens 根据文件名识别语言，可以同时高亮 Vue 组件里的模�
 
 ## 支持的语言
 
-- **语法注册表** — 当前锁定的 Shiki 提供 **261 个语言标识**。部分语法与 JavaScript 正则引擎不兼容，加载或解析失败时会回退到纯文本。
-- **自动识别** — [文件名规则](src/languages.ts) 包含 **426 个后缀映射**（含别名和复合后缀）、**18 个特殊文件名**以及 `.env.*` 等匹配规则。有映射也要通过页面检查，例如正常渲染的 HTML 和 XML 会被排除。
-- **浏览器验证** — [语言兼容性测试](tests/languages.test.mjs) 已在 Chromium 中验证 **38 种不同语言标识**的高亮效果。
+- **语法注册表** — Shiki 4.8.2 提供 **261 个语言标识**。SourceLens 实际打包 **244 个语言标识**和 **270 份语法文件**。[发行筛选说明](THIRD_PARTY_NOTICES.md#release-selection) 列出了因授权审查暂缓打包的 17 种语言，包括 GLSL、Nginx 和 Terraform。符合接管条件的文件在语法缺失或解析不兼容时回退到纯文本。C++ 仍可高亮，其中嵌入的 GLSL 片段不再单独着色。
+- **自动识别** — [文件名规则](src/languages.ts) 包含 **402 个后缀映射**（含别名和复合后缀）、**17 个特殊文件名**以及 `.env.*` 等匹配规则。有映射也要通过页面检查，例如正常渲染的 HTML 和 XML 会被排除。
+- **浏览器验证** — [语言兼容性测试](tests/languages.test.mjs) 已在 Chromium 中验证通过文件名识别的 **39 种语言**的高亮效果。
 
 | 类别 | 常见示例 |
 | --- | --- |
 | 前端组件 | Vue、React JSX 与 TSX、Svelte、Astro |
 | 脚本与样式 | JavaScript（含 `.cjs`、`.mjs`）、TypeScript（含 `.d.ts`）、CSS、Less、SCSS |
 | 应用开发 | Python、Java、Go、Rust、C、C++、C#、PHP、Ruby、Swift、Kotlin、Dart |
-| 配置与工具 | JSON、JSONC、YAML、TOML、SQL、GraphQL、Shell、PowerShell、Dockerfile、nginx.conf |
+| 配置与工具 | JSON、JSONC、YAML、TOML、SQL、GraphQL、Shell、PowerShell、Dockerfile |
 | 文档 | Markdown、MDX、LaTeX |
 
 ## 项目架构
@@ -200,4 +200,4 @@ Code Previewer 为 SourceLens 早期的阅读体验和视觉设计提供了灵�
 
 ## 许可证
 
-SourceLens 自有软件采用 [MIT 许可证](LICENSE)，版权归 yyy205（2026）所有。第三方代码、语法和主题保留各自的许可条款。请先查看[第三方许可声明](THIRD_PARTY_NOTICES.md)。在语法授权及源码提供义务核实之前，请勿再分发构建出的扩展包。
+SourceLens 自有软件采用 [MIT 许可证](LICENSE)，版权归 yyy205（2026）所有。第三方代码、语法和主题保留各自的许可条款。请先查看[第三方许可声明](THIRD_PARTY_NOTICES.md)。分发扩展时请一并保留随包提供的许可证和声明。

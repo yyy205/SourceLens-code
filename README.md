@@ -101,16 +101,16 @@ These shortcuts apply while the SourceLens reader is active.
 
 ## Supported Languages
 
-- **Registry** — The locked Shiki build provides **261 language IDs**. Some grammars are incompatible with the JavaScript regex engine. A failed grammar load or parse falls back to plain text.
-- **Detection** — The [filename rules](src/languages.ts) map **426 suffixes** including aliases and compound names, plus **18 exact filenames** and patterns such as `.env.*`. A mapping alone does not make a page eligible. For example, rendered HTML and XML are excluded.
-- **Browser coverage** — The [compatibility suite](tests/languages.test.mjs) verifies highlighting for **38 distinct language IDs** in Chromium.
+- **Registry** — Shiki 4.8.2 provides **261 language IDs**. SourceLens includes **244 IDs** backed by **270 grammar files**. The [release policy](THIRD_PARTY_NOTICES.md#release-selection) lists 17 languages omitted pending license review, including GLSL, Nginx and Terraform. Eligible files with an unavailable or incompatible grammar open as plain text. C++ still works without embedded GLSL highlighting.
+- **Detection** — The [filename rules](src/languages.ts) map **402 suffixes** including aliases and compound names, plus **17 exact filenames** and patterns such as `.env.*`. A mapping alone does not make a page eligible. For example, rendered HTML and XML are excluded.
+- **Browser coverage** — The [compatibility suite](tests/languages.test.mjs) verifies highlighting for **39 distinct language IDs by filename** in Chromium.
 
 | Common uses | Examples |
 | --- | --- |
 | Web components | Vue, React JSX and TSX, Svelte, Astro |
 | Scripts and styles | JavaScript (including `.cjs` and `.mjs`), TypeScript (including `.d.ts`), CSS, Less, SCSS |
 | Applications | Python, Java, Go, Rust, C, C++, C#, PHP, Ruby, Swift, Kotlin, Dart |
-| Configuration and tools | JSON, JSONC, YAML, TOML, SQL, GraphQL, Shell, PowerShell, Dockerfile, nginx.conf |
+| Configuration and tools | JSON, JSONC, YAML, TOML, SQL, GraphQL, Shell, PowerShell, Dockerfile |
 | Documentation | Markdown, MDX, LaTeX |
 
 ## Architecture
@@ -200,4 +200,4 @@ Code Previewer was an early inspiration for the reading experience and visual de
 
 ## License
 
-SourceLens’s own software is available under the [MIT License](LICENSE). Copyright (c) 2026 yyy205. Third-party code, grammars and themes retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md). Please do not redistribute the built extension until the outstanding grammar permissions and source delivery obligations are resolved.
+SourceLens’s own software is available under the [MIT License](LICENSE). Copyright (c) 2026 yyy205. Third-party code, grammars and themes retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md). Keep the bundled license and notice files with the extension.

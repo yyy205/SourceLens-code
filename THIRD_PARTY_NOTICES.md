@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-29 · SourceLens 0.3.0 · npm lockfile v3
 
-The [MIT license](LICENSE) covers SourceLens's own software. Third-party material keeps its original terms. This inventory documents a local build. **Do not redistribute the extension bundle until the open items below are resolved.** Publishing these notices does not grant missing rights.
+The [MIT license](LICENSE) covers SourceLens's own software. Third-party material retains its original terms. This inventory records the reviewed inputs and build policy. It does not provide legal clearance.
 
 ## Materials included with the extension
 
@@ -11,38 +11,53 @@ Keep this index, `LICENSE` and all three files in `notices/` together with the s
 | File | Coverage |
 | --- | --- |
 | [JavaScript and collections](notices/runtime.txt) | Package names, versions, sources and full terms for the bundled modules, Shiki entry points, collection code and build helpers. Identical notices are grouped. |
-| [Language grammars](notices/grammars.txt) | Per-file sources, conversion notes, supplementary grants, Apache notices and the full upstream tm-grammars NOTICE. |
+| [Language grammars](notices/grammars.txt) | Per-file sources, conversion notes, supplementary grants, Apache notices and applicable tm-grammars NOTICE sections. |
 | [Themes](notices/themes.txt) | Pinned origin of each of the six themes and all four applicable tm-themes NOTICE groups. |
 
-### Open items before binary distribution
+### Release selection
 
-- **No express grant found.** The pinned sources for [DAX](https://github.com/huyza/dax-language/blob/7fd39aa84552617daa258189b2550dcdbd14149a/syntaxes/dax.grammer.json), [GLSL](https://github.com/polym0rph/GLSL.tmbundle/blob/6998d3bbd204e26746a5ca580cda4c650b9057b1/Syntaxes/GLSL.tmLanguage) and [Tcl](https://github.com/sleutho/tcl/blob/f18820ad14678bc033f0a35524820c90fe50f18b/syntaxes/tcl.tmLanguage) have no applicable license in the collection NOTICE or in the source files, adjacent files, package metadata or repository documentation checked. Do not assume MIT. Obtain permission or exclude or replace the affected resources before redistribution.
-- **Attribution and scope.** [Dream Maker](https://github.com/gbasood/vscode-atomic-dreams/blob/22d2bf0325f65697ea542856280f66e9e098f4a2/syntaxes/dm.tmLanguage.json) is a port of [Atomic Dreams](https://github.com/PJB3005/atomic-dreams). The original MIT notice is included. Confirm rights to the port. Hurl declares MIT in its package metadata and Rel in its README. No separate copyright notices were found for those two files. The supplement identifies the credited authors and retains the standard terms without inventing ownership or dates.
-- **Copyleft and source delivery.** Review the application of GPL to Ada, Gnuplot, nginx, Org, Racket and V, LGPL to AutoHotkey v2, and MPL to BIRD, HCL, Terraform and Rhai. V's repository flags earlier MIT files as an exception. Both texts are retained pending confirmation of file scope. The scripts do not provide a complete corresponding-source distribution. Resolve the applicable source, generator, modification notice and combination obligations before shipping. Links to pinned inputs alone are not a determination that those obligations are met.
-- **File-level review.** The ten upstream `NOASSERTION` entries include actual terms. See the preserved texts for ApacheConf and Apex (BSD-style), AsciiDoc, CUE, Luau, Nim, PureScript and Sass (MIT-style or multiple notices), LLVM (Apache with LLVM exceptions and historical notices) and Wolfram (multiple terms). Confirm which portions apply. Check upstream exceptions and additional NOTICE files again when preparing a distribution.
+The locked Shiki registry offers 261 language IDs and 287 grammar files including internal helpers. SourceLens ships **244 selectable language IDs and 270 files**. Each original Shiki grammar must match the SHA-256 digest recorded in `scripts/reviewed-grammars.json` in the source repository. New entries are skipped. Changes to approved inputs or unknown required dependencies stop the build. Review sources, license texts and dependencies before updating any digest.
 
-These issues concern generated third-party resources. The grammar JSON files are produced during the build and are not committed as SourceLens code.
+This first distribution profile omits the following 17 languages as a precaution. Exclusion does not imply that their licenses conflict with MIT. The upstream packages installed for development still contain them.
+
+| Reason for omission | Language IDs |
+| --- | --- |
+| No express grant located in the pinned sources | `dax`, `glsl`, `tcl` |
+| Port or attribution still to confirm | `dream-maker`, `hurl`, `rel` |
+| GPL source and distribution review pending | `ada`, `gnuplot`, `nginx`, `org`, `racket`, `v` |
+| LGPL review pending | `ahk2` |
+| MPL review pending | `bird2`, `hcl`, `rhai`, `terraform` |
+
+- **No express grant found.** The pinned sources for [DAX](https://github.com/huyza/dax-language/blob/7fd39aa84552617daa258189b2550dcdbd14149a/syntaxes/dax.grammer.json), [GLSL](https://github.com/polym0rph/GLSL.tmbundle/blob/6998d3bbd204e26746a5ca580cda4c650b9057b1/Syntaxes/GLSL.tmLanguage) and [Tcl](https://github.com/sleutho/tcl/blob/f18820ad14678bc033f0a35524820c90fe50f18b/syntaxes/tcl.tmLanguage) have no applicable license in the collection NOTICE or in the source files, adjacent files, package metadata or repository documentation checked. Do not assume MIT. Revisit these sources before considering inclusion.
+- **Attribution and scope.** [Dream Maker](https://github.com/gbasood/vscode-atomic-dreams/blob/22d2bf0325f65697ea542856280f66e9e098f4a2/syntaxes/dm.tmLanguage.json) is a port of [Atomic Dreams](https://github.com/PJB3005/atomic-dreams). The original MIT notice alone does not establish rights to the port. Hurl declares MIT in package metadata and Rel in its README. Separate copyright notices were not found for these two grammars.
+- **Copyleft.** Before reconsidering these files, review the scope of each grant, modification notices, corresponding source, generators and any combination obligations. V also has a legacy MIT exception whose file scope needs confirmation. The separate AutoHotkey v1 grammar is outside the v2 submodule and its file carries no conflicting header.
+
+### Dependency review
+
+The build removes only the specified embedding rules and metadata, then computes the required transitive closure in Shiki load order. Missing optional language IDs in Markdown fences and Vue blocks are ignored. No grammar is fetched from the network.
+
+- GLSL previously reached C++, Elm, ERB, Julia, Just, Nim, reStructuredText, Ruby, Slim, TS Tags, TSX Tags, Twig and Typst. C++, its macro helper, Elm, Nim and the separately licensed MIT tagged-template wrapper now omit the GLSL include. The wrapper still recognizes JavaScript interpolation. C is retained wherever independently required.
+- LaTeX omits optional Gnuplot highlighting. Elixir drops the unused upstream lazy ID `elixir-heex`, which has no registry entry. The separate HEEx grammar remains available.
+- All declared required and lazy IDs resolve to shipped files. TextMate grammars can also mention external editor scopes that were never provided by Shiki, such as assembly dialects in C++. This check covers Shiki dependencies and removed scopes, not every possible editor injection.
 
 ### Shiki resources
 
 [Shiki 4.8.2's lockfile](https://github.com/shikijs/shiki/blob/v4.8.2/pnpm-lock.yaml) pins [tm-grammars 1.34.0](https://www.npmjs.com/package/tm-grammars/v/1.34.0) and [tm-themes 1.12.13](https://www.npmjs.com/package/tm-themes/v/1.12.13). Their archive integrity values were checked against that lockfile. The [collection's license statement](https://github.com/shikijs/textmate-grammars-themes#license) distinguishes its own MIT packaging code from the resources.
 
-The build emits 287 grammar JSON files for 261 language IDs and their dependencies. All grammar rules matched the pinned collection. In 161 files only alias or embedded-language metadata differed. The source index lists these changes. The complete upstream NOTICE also mentions `elixir-heex.json`, which is not shipped.
+The 270 files have 165 applicable upstream NOTICE sections plus supplemental grants for 14 files. The original label counts below describe the collection's bookkeeping. The actual terms are retained in the grammar attachment.
 
 | Original NOTICE label | Shipped grammar files |
 | --- | ---: |
 | MIT | 216 |
 | Apache-2.0 | 24 |
-| GPL-3.0 | 5 |
-| GPL-2.0 | 1 |
-| GNU (the attached text is LGPL v3) | 1 |
-| MPL-2.0 | 4 |
 | ISC | 4 |
 | BSD-3-Clause | 2 |
-| NOASSERTION | 10 |
-| No matching NOTICE entry | 20 |
+| NOASSERTION, individually reviewed | 10 |
+| No matching entry, supplemental terms | 14 |
 
-The 20 unmatched entries were checked separately. The supplement covers TextMate-style grants for ABAP, AppleScript, ERB, Logo, MIPS, PO and TOML, YAML's separate MIT file, MATLAB's BSD terms and Apache terms for Kusto, SPARQL and Turtle. Two in-tree wrappers (`ts-tags`, `tsx-tags`) match the collection's own files. The remaining six are discussed above. Additional NOTICE texts were found for ActionScript, KDL and Smithy.
+For each of the ten `NOASSERTION` entries, the license at the source revision in the index was checked against the bundled text, including file headers. ApacheConf and Apex carry BSD-style grants. AsciiDoc, CUE, Luau, Nim, PureScript and Sass carry MIT-style grants, some with multiple credits. LLVM's terms include Apache 2.0 with LLVM exceptions and historical notices. Wolfram's pinned license is MIT, and the full collected notices including Apache terms are retained.
+
+Of the 20 files without an upstream NOTICE entry, 14 are included. The TextMate README grants for ABAP, AppleScript, ERB, Logo, MIPS, PO and TOML expressly allow copying, modification and redistribution subject to file-specific exceptions. YAML uses its adjacent MIT license. MATLAB uses BSD-2-Clause. The Kusto, SPARQL and Turtle subdirectories supply Apache-2.0 terms. The two in-tree wrappers (`ts-tags`, `tsx-tags`) use the collection's MIT terms. Additional upstream NOTICE texts for ActionScript, KDL and Smithy are included. The other six are excluded above.
 
 All six embedded theme objects matched their collection files. The applicable notices are MIT from Microsoft (Dark+ and Solarized Light), Primer (GitHub Dark and GitHub Light), Enkia (Tokyo Night) and Catppuccin (Mocha). Other themes mentioned in the same notices are not included.
 

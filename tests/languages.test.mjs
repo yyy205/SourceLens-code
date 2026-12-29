@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { bundledLanguagesInfo } from 'shiki/langs'
+import { readdirSync } from 'node:fs'
 
 const cases = [
   ['Sample.vue', 'vue', '<template><b>{{ value }}</b></template>\n<style lang="less">.a {color:red}</style>'],
@@ -40,7 +41,8 @@ const cases = [
   ['demo.sh', 'shellscript', 'echo "hello"'],
   ['demo.ps1', 'powershell', 'Write-Host "Hello"'],
   ['Dockerfile', 'docker', 'FROM node:22\nRUN echo "hello"'],
-  ['nginx.conf', 'nginx', 'server { listen 80; }'],
+  ['demo.elm', 'elm', 'module Main exposing (..)\nvalue = 42'],
+  ['demo.nim', 'nim', 'let value = 42'],
   ['demo.md', 'markdown', '# Hello\n\n**world**\n```js\nconst x = 1\n```'],
   ['demo.mdx', 'mdx', '# Hello\n\n<Component />'],
   ['demo.tex', 'latex', '\\section{Title}\n$x = 1$'],
@@ -90,10 +92,46 @@ test('language compatibility', async t => {
       if (id === 'javascript') assert.deepEqual(requests, ['javascript.json'])
       if (id === 'vue') assert.ok(requests.includes('less.json'))
       if (id === 'markdown') assert.ok(requests.includes('javascript.json'))
+      if (id === 'cpp') assert.deepEqual(requests.sort(), ['cpp-macro.json', 'cpp.json', 'regexp.json'])
       verified.add(id)
     })
   }
   console.log('Verified distinct grammars:', verified.size)
+
+  await t.test('excluded names and aliases use plain text and stay out of the picker', async () => {
+    const source = 'server { listen 80; }'
+    for (const file of ['nginx.conf', 'shader.glsl', 'shader.frag', 'main.tf']) {
+      await open(file, source)
+      assert.equal(await label.textContent(), 'Plain Text', file)
+      assert.equal(await pre.textContent(), source)
+      assert.deepEqual(requests, [])
+    }
+    await label.click()
+    const files = new Set(readdirSync(join(dist, 'languages')))
+    const names = bundledLanguagesInfo.filter(lang => files.has(lang.id + '.json')).map(lang => lang.name)
+    const options = await page.locator('#sl-options [role=option]').allTextContents()
+    assert.deepEqual(options.slice(2).sort(), names.sort())
+    await page.getByRole('combobox').press('Escape')
+  })
+
+  await t.test('optional embeddings skip excluded grammars and keep supported blocks', async () => {
+    const md = '# Code\n```glsl\nvoid main() {}\n```\n```js\nconst value = 1\n```'
+    await open('mixed.md', md)
+    assert.equal(await label.textContent(), 'Markdown')
+    assert.equal(await pre.textContent(), md)
+    assert.deepEqual(requests.sort(), ['javascript.json', 'markdown.json'])
+    const html = '<style>p { color: red }</style>\n<script>const value = 42</script>'
+    await open('markup.unknown', html)
+    await label.click()
+    await page.getByRole('option', { name: 'HTML', exact: true }).click()
+    await label.and(page.getByText('HTML', { exact: true })).waitFor()
+    assert.equal(await pre.textContent(), html)
+    assert.deepEqual(requests.sort(), ['css.json', 'html.json', 'javascript.json'])
+    for (const row of await pre.locator('.sl-code').all()) {
+      const colors = await row.locator('span').evaluateAll(nodes => new Set(nodes.map(n => getComputedStyle(n).color)).size)
+      assert.ok(colors >= 2)
+    }
+  })
 
   await t.test('unknown source, selection, keyboard and cache', async () => {
     const source = 'const x = 1;\n'.repeat(120)
