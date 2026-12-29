@@ -1,6 +1,6 @@
 # SourceLens third-party notices
 
-Audit date: 2026-12-29 · SourceLens 0.3.0 · npm lockfile v3
+Audit date: 2026-12-29 · SourceLens 1.0.0 · npm lockfile v3
 
 The [MIT license](LICENSE) covers SourceLens's own software. Third-party material retains its original terms. This inventory records the reviewed inputs and build policy. It does not provide legal clearance.
 

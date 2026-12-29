@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/TypeScript-0B1543?style=flat" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-402DDD?style=flat" alt="Vite">
   <img src="https://img.shields.io/badge/Shiki-0B1543?style=flat" alt="Shiki">
+  <a href="https://github.com/yyy205/SourceLens-code/releases/latest"><img src="https://img.shields.io/github/v/release/yyy205/SourceLens-code?style=flat&amp;color=402DDD&amp;labelColor=0B1543" alt="GitHub Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-402DDD?style=flat&amp;labelColor=0B1543" alt="MIT License"></a>
 </p>
 <p align="center">
@@ -29,6 +30,23 @@
 学习全栈项目时，我会把源码链接写进本地 HTML 笔记。点开链接，Chrome 能打开对应文件，却常常只显示一页纯文本。切到编辑器后，还得再找一次文件和行号。SourceLens 让笔记直接指向讲解中的那段代码，在浏览器里就能接着读。
 
 ## 快速安装
+
+### 从 GitHub 安装
+
+SourceLens 支持 Chrome 116 及以上版本，目前通过开发者模式加载，尚未上架 Chrome 网上应用店。
+
+1. 在[最新发行版](https://github.com/yyy205/SourceLens-code/releases/latest)的 **Assets** 下下载 **SourceLens-v1.0.0.zip**。请勿将 GitHub 自动生成的 **Source code (zip)** 当作安装包，该源码需要先构建。
+2. 将 ZIP 解压到准备长期保留的目录。
+3. 打开 `chrome://extensions/`。
+4. 开启**开发者模式**。
+5. 点击**加载已解压的扩展程序**。
+6. 选择解压后包含 `manifest.json` 的目录。安装后请勿删除或移动该目录。
+7. 进入 **SourceLens → 详情**，开启**允许访问文件网址**。
+8. 用 Chrome 打开本地源码文件，例如 `example.js`，检查是否显示 SourceLens 工具栏和语法高亮。
+
+[v1.0.0 更新日志](CHANGELOG.md)
+
+### 从源码构建
 
 准备好 Git、Chrome 116 或更高版本，以及带 npm 的 [Node.js](https://nodejs.org/)。锁文件中的 Vite 要求 Node 20.x 至少为 20.19，或使用 22.12 及以上版本。本次验证使用 Node 22.20。
 
@@ -157,7 +175,7 @@ flowchart TD
 
 ## 本地开发
 
-项目使用严格模式 TypeScript、Vite、原生 CSS 和 Shiki 的 JavaScript 正则引擎。按[快速安装](#快速安装)克隆仓库并安装依赖后，在仓库根目录运行以下命令。
+项目使用严格模式 TypeScript、Vite、原生 CSS 和 Shiki 的 JavaScript 正则引擎。按[从源码构建](#从源码构建)克隆仓库并安装依赖后，在仓库根目录运行以下命令。
 
 ```sh
 npm run typecheck
@@ -191,6 +209,8 @@ Chromium 通常只需为每个 Playwright 浏览器版本安装一次。测试�
 Chrome 需要先将源码作为文本展示。直接下载的文件、正常渲染的 HTML 笔记、SVG、XML、PDF 和二进制媒体不会进入阅读器。SourceLens 只提供阅读功能，不能修改源码。
 
 折叠采用基于语法片段、分隔符和缩进的启发式分析，主要适用于 JavaScript、TypeScript、JSX、TSX、Vue、CSS、Less、SCSS、JSON 系列和 Python。部分代码块可能没有折叠按钮，大型文件也可能跳过这些功能。
+
+在低性能设备或高负载环境下，C++ 高亮可能回退到纯文本。
 
 ## 致谢
 

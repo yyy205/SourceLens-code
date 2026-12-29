@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/TypeScript-0B1543?style=flat" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-402DDD?style=flat" alt="Vite">
   <img src="https://img.shields.io/badge/Shiki-0B1543?style=flat" alt="Shiki">
+  <a href="https://github.com/yyy205/SourceLens-code/releases/latest"><img src="https://img.shields.io/github/v/release/yyy205/SourceLens-code?style=flat&amp;color=402DDD&amp;labelColor=0B1543" alt="GitHub Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-402DDD?style=flat&amp;labelColor=0B1543" alt="MIT License"></a>
 </p>
 <p align="center">
@@ -29,6 +30,23 @@
 SourceLens grew out of studying a full-stack project with local HTML notes. A link would open the right file in Chrome, but the code appeared as plain text. Switching to an editor often meant finding the same file and line again. With SourceLens, a note can open directly on the function it describes, without leaving Chrome.
 
 ## Quick Start
+
+### Install from GitHub
+
+SourceLens runs in Chrome 116 or later using Developer mode. It is not on the Chrome Web Store.
+
+1. Open the [latest release](https://github.com/yyy205/SourceLens-code/releases/latest) and download **SourceLens-v1.0.0.zip** under **Assets**. GitHub's automatic **Source code (zip)** download requires a build.
+2. Extract the ZIP into a permanent folder.
+3. Open `chrome://extensions/`.
+4. Enable **Developer mode**.
+5. Click **Load unpacked**.
+6. Select the extracted folder containing `manifest.json`. Keep this folder in place while the extension is installed.
+7. In **SourceLens → Details**, turn on **Allow access to file URLs**.
+8. Open a local source file such as `example.js` in Chrome. Look for the SourceLens toolbar and highlighted code.
+
+[What's in v1.0.0](CHANGELOG.md)
+
+### Build from source
 
 You need Git, Chrome 116 or later, and [Node.js](https://nodejs.org/) with npm. The pinned version of Vite requires Node 20.19 or later in the 20.x series, or Node 22.12 or newer. These instructions were tested with Node 22.20.
 
@@ -157,7 +175,7 @@ The native path skips Shiki and per-line DOM creation. Neither fallback truncate
 
 ## Development
 
-SourceLens uses strict TypeScript, Vite, native CSS and Shiki's JavaScript regex engine. After the [initial build](#quick-start), use the following commands from the repository root.
+SourceLens uses strict TypeScript, Vite, native CSS and Shiki's JavaScript regex engine. After the [initial build](#build-from-source), use the following commands from the repository root.
 
 ```sh
 npm run typecheck
@@ -191,6 +209,8 @@ Install Chromium once per Playwright browser version. Tests load the existing `d
 Chrome must display the source as text. Downloads, rendered HTML notes, SVG, XML, PDFs and binary media stay outside the reader. SourceLens is read-only.
 
 Folding uses token, delimiter and indentation heuristics. It targets JavaScript, TypeScript, JSX, TSX, Vue, CSS, Less, SCSS, JSON variants and Python. Some blocks may have no fold control. Large files may bypass these features entirely.
+
+On slower devices or under heavy load, C++ highlighting can fall back to plain text.
 
 ## Acknowledgements
 
