@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/TypeScript-0B1543?style=flat" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-402DDD?style=flat" alt="Vite">
   <img src="https://img.shields.io/badge/Shiki-0B1543?style=flat" alt="Shiki">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-402DDD?style=flat&amp;labelColor=0B1543" alt="MIT License"></a>
 </p>
 <p align="center">
   <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
@@ -178,6 +179,8 @@ Chromium 通常只需为每个 Playwright 浏览器版本安装一次。测试�
 
 ## 隐私与权限
 
+[隐私政策](PRIVACY.zh-CN.md) · [English](PRIVACY.md)
+
 - **文件访问**让[内容脚本](public/manifest.json)可以检查当前本地页面的文件名和已显示的文本。扩展不会扫描目录、打开代码中导入的文件或写回源码。
 - **离线阅读**使用随扩展打包的主题和语法资源。扩展不会向服务器发送源码、搜索内容或本地路径。
 - **本地存储**使用唯一声明的 API 权限 `storage`，仅在 `chrome.storage.local` 中保存所选主题或跟随系统的偏好。
@@ -197,4 +200,4 @@ Code Previewer 为 SourceLens 早期的阅读体验和视觉设计提供了灵�
 
 ## 许可证
 
-当前仓库尚未指定项目许可证。
+SourceLens 自有软件采用 [MIT 许可证](LICENSE)，版权归 yyy205（2026）所有。第三方代码、语法和主题保留各自的许可条款。请先查看[第三方许可声明](THIRD_PARTY_NOTICES.md)。在语法授权及源码提供义务核实之前，请勿再分发构建出的扩展包。

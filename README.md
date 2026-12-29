@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/TypeScript-0B1543?style=flat" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-402DDD?style=flat" alt="Vite">
   <img src="https://img.shields.io/badge/Shiki-0B1543?style=flat" alt="Shiki">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-402DDD?style=flat&amp;labelColor=0B1543" alt="MIT License"></a>
 </p>
 <p align="center">
   <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
@@ -178,6 +179,8 @@ Install Chromium once per Playwright browser version. Tests load the existing `d
 
 ## Privacy
 
+[Privacy policy](PRIVACY.md) · [简体中文](PRIVACY.zh-CN.md)
+
 - **File access** allows the [content script](public/manifest.json) to inspect the current local page's filename and displayed text. It does not scan directories, open imported files or write to the source.
 - **Offline reading** uses packaged themes and syntax grammars. The extension does not send source text, searches or local paths to a server.
 - **Storage** is the only declared API permission. The extension saves the selected theme or system preference in `chrome.storage.local`.
@@ -197,4 +200,4 @@ Code Previewer was an early inspiration for the reading experience and visual de
 
 ## License
 
-No project license has been specified.
+SourceLens’s own software is available under the [MIT License](LICENSE). Copyright (c) 2026 yyy205. Third-party code, grammars and themes retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md). Please do not redistribute the built extension until the outstanding grammar permissions and source delivery obligations are resolved.
