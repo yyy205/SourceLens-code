@@ -1,7 +1,7 @@
 ﻿import type { Structure } from './structure'
 import { mapMatches } from './search'
 
-export function attachReading(root: HTMLElement, source: string) {
+export function attachReading(root: HTMLElement, source: string, fullMode: boolean) {
   const collapse = root.querySelector<HTMLButtonElement>('.sl-collapse')!
   const expand = root.querySelector<HTMLButtonElement>('.sl-expand')!
   let rows: HTMLElement[] = []
@@ -131,7 +131,7 @@ export function attachReading(root: HTMLElement, source: string) {
 
   function hit(event: MouseEvent) {
     const code = (event.target as Element).closest('.sl-code')
-    if ((!model && source.length > 300_000) || !code || (event.target as Element).closest('button')) return
+    if (!code || (event.target as Element).closest('button')) return
     const line = Number(code.parentElement!.dataset.number) - 1
     const caret = document.caretRangeFromPoint(event.clientX, event.clientY)
     if (!caret || !code.contains(caret.startContainer)) return
@@ -180,6 +180,7 @@ export function attachReading(root: HTMLElement, source: string) {
   })
 
   root.addEventListener('dblclick', async event => {
+    if (!fullMode) return
     const offset = hit(event)
     if (offset === undefined) return
     const pre = root.querySelector('pre')!

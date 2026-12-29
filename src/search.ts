@@ -1,6 +1,6 @@
 ﻿/// <reference types="vite/client" />
 import SearchWorker from './search.worker?worker&inline'
-import type { Query } from './search.worker'
+import type { Query, SearchResult } from './search.worker'
 
 // Shiki splits the text into many spans. Walk their text nodes once in match order.
 export async function mapMatches(pre: HTMLElement, offsets: Uint32Array, cancelled: () => boolean) {
@@ -64,6 +64,7 @@ export function createSearch(root: HTMLElement, source: string, panel: HTMLEleme
 
   let ranges: Range[] = []
   let index = 0
+  let truncated = false
   let timer: number
   let generation = 0
   let worker: Worker | undefined
@@ -111,7 +112,8 @@ export function createSearch(root: HTMLElement, source: string, panel: HTMLEleme
     const current = new Highlight(ranges[index])
     current.priority = 1
     CSS.highlights.set('sl-current', current)
-    status.value = (index + 1) + ' / ' + ranges.length
+    status.value = (index + 1) + ' / ' + ranges.length +
+      (truncated ? '+ 个匹配结果，仅展示前 ' + ranges.length + ' 个' : '')
     reveal()
   }
 
@@ -135,14 +137,15 @@ export function createSearch(root: HTMLElement, source: string, panel: HTMLEleme
         task.onerror = () => {
           if (task === worker) fail('搜索不可用')
         }
-        task.onmessage = async ({ data }: MessageEvent<Uint32Array | null>) => {
+        task.onmessage = async ({ data }: MessageEvent<SearchResult | null>) => {
           if (task !== worker) return
           clear()
           if (!data) return fail('无效正则')
-          if (!data.length) return fail('无结果')
+          if (!data.offsets.length) return fail('无结果')
           const version = generation
-          const result = await mapMatches(root.querySelector('pre')!, data, () => version !== generation)
+          const result = await mapMatches(root.querySelector('pre')!, data.offsets, () => version !== generation)
           if (!result || version !== generation) return
+          truncated = data.truncated
           ranges = result.ranges
           CSS.highlights.set('sl-matches', result.matches)
           move(0)

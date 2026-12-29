@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test --test-concurrency=2 tests/*.test.mjs"
   },
   "dependencies": {
     "shiki": "^4.0.0"

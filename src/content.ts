@@ -1,5 +1,6 @@
 ﻿import readerCss from '../public/reader.css?inline'
-import { analyze, withinBudget, type Structure } from './structure'
+import { renderMode } from './budget'
+import { analyze, type Structure } from './structure'
 import { attachReading } from './reading'
 import { attachNavigation } from './navigation'
 import { createToolbar } from './toolbar'
@@ -15,22 +16,27 @@ async function render() {
   if (!original || original.childElementCount) return
   const filename = decodeURIComponent(location.pathname.split('/').pop()!)
   const source = original.textContent ?? ''
+  const mode = renderMode(source)
+  if (mode === 'native') return
   const detected = identify(filename)
   if (!eligible(filename, source, detected)) return
 
   const preference = readTheme()
   const root = document.createElement('main')
   root.id = 'sourcelens'
+  root.dataset.mode = mode
   const lines = source.split('\n')
   const toolbar = createToolbar(filename, lines.length, source, root)
   root.append(toolbar)
-  const reading = attachReading(root, source)
-  const inspect = withinBudget(source, lines.length)
+  const inspect = mode === 'full'
+  const reading = attachReading(root, source, inspect)
   const palette = createPalette()
   let engine: ReturnType<typeof createHighlighterCoreSync> | undefined
   const loaded = new Set<string>()
-  async function highlight(lang: string) {
+  let revision = 0
+  async function highlight(lang: string, version: number) {
     const resources = await grammarsFor(lang, source)
+    if (version !== revision) return
     engine ??= createHighlighterCoreSync({
       engine: createJavaScriptRegexEngine(),
       themes: themes.map(t => t.syntax),
@@ -44,7 +50,7 @@ async function render() {
     return engine.codeToTokensWithThemes(source, { lang, themes: themeIds, includeExplanation: inspect ? 'scopeName' : false })
   }
 
-  function buildReader(tokens: Awaited<ReturnType<typeof highlight>> | { content: string, variants?: never }[][]) {
+  function buildReader(tokens: NonNullable<Awaited<ReturnType<typeof highlight>>> | { content: string, variants?: never }[][]) {
     const reader = document.createElement('pre')
     reader.dataset.sourcelensReader = ''
     reader.style.setProperty('--digits', String(tokens.length).length.toString())
@@ -75,7 +81,6 @@ async function render() {
 
   let readerChanged: (() => void) | undefined
   let renderedLanguage: string | undefined
-  let revision = 0
   async function select(lang: string) {
     // Even a no-op selection supersedes any earlier language request.
     const version = ++revision
@@ -84,7 +89,8 @@ async function render() {
     let next: HTMLPreElement | undefined
     if (lang !== 'text') {
       try {
-        const tokens = await highlight(lang)
+        const tokens = await highlight(lang, version)
+        if (!tokens || version !== revision) return
         next = buildReader(tokens)
         if (inspect) structure = analyze(lines, tokens, lang)
       } catch {

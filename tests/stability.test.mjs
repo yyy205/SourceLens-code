@@ -111,6 +111,12 @@ test('SourceLens stability', async t => {
           console.log('test: waiting for Python')
           const response = await fetchGrammar(...args)
           const grammar = await response.json()
+          const name = grammar.name
+          globalThis.pythonReads = 0
+          Object.defineProperty(grammar, 'name', {
+            configurable: true, enumerable: true,
+            get() { globalThis.pythonReads++; return name },
+          })
           await gate
           setTimeout(() => console.log('test: Python delivered'), 0)
           return { ok: true, json: async () => grammar }
@@ -125,10 +131,13 @@ test('SourceLens stability', async t => {
     const delivered = page.waitForEvent('console', msg => msg.text() === 'test: Python delivered')
     await isolated('releaseGrammar()')
     await delivered
+    // Discard stale work before checking or registering any new Shiki grammar.
+    assert.equal(await isolated('globalThis.pythonReads'), 0)
     assert.equal(await language.textContent(), 'JavaScript')
     assert.ok(await original.evaluate(n => n.isConnected))
     await choose('Python')
     await page.locator('.sl-lang', { hasText: 'Python' }).waitFor()
+    assert.ok(await isolated('globalThis.pythonReads') > 0)
     assert.equal(await original.evaluate(n => n.isConnected), false)
     await choose('JavaScript')
     await page.locator('.sl-lang', { hasText: 'JavaScript' }).waitFor()

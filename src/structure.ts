@@ -6,10 +6,6 @@ export interface Structure {
   starts: number[]
 }
 
-export function withinBudget(source: string, lines: number) {
-  return source.length <= 300_000 && lines <= 10_000
-}
-
 const braceLanguages = new Set([
   'javascript', 'typescript', 'jsx', 'tsx', 'vue', 'css', 'less', 'scss', 'json', 'jsonc', 'json5',
 ])
